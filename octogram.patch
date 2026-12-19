@@ -1,0 +1,305 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 662014c..3ccecbf 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -19,7 +19,7 @@ endif()
+ project(Telegram
+     LANGUAGES C CXX
+     VERSION ${desktop_app_version_cmake}
+-    DESCRIPTION "AyuGram Desktop"
++    DESCRIPTION "OctoGram Desktop"
+     HOMEPAGE_URL "https://ayugram.one"
+ )
+ 
+diff --git a/OCTOGRAM.md b/OCTOGRAM.md
+new file mode 100644
+index 0000000..2738218
+--- /dev/null
++++ b/OCTOGRAM.md
+@@ -0,0 +1,47 @@
++# OctoGram
++
++OctoGram is an open-source Telegram Desktop client. It is a fork of
++[AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop), which in turn is a
++fork of [Telegram Desktop](https://github.com/telegramdesktop/tdesktop).
++
++## Credits and license
++
++- Telegram Desktop: Telegram FZ-LLC and contributors.
++- AyuGram Desktop: @Radolyn and contributors. AyuGram asks that the original
++  author be credited, so this notice must stay in every OctoGram release.
++- OctoGram changes are published under the same license as the upstream project:
++  GNU GPL v3 with the OpenSSL exception (see `LICENSE` and `LEGAL`).
++
++Anyone who distributes OctoGram binaries must also publish the corresponding
++source code.
++
++## Before you build
++
++1. Get your own `api_id` and `api_hash` at https://my.telegram.org and pass them
++   to CMake as `TDESKTOP_API_ID` and `TDESKTOP_API_HASH`. Do not reuse the keys
++   of other clients and do not commit your keys to the repository.
++2. Follow the upstream build guide for your platform (`docs/building-*.md`).
++   Building Telegram Desktop needs a large toolchain, tens of gigabytes of disk
++   and a long compile; build Debug first, not Release.
++3. Respect the Telegram API Terms of Service. Features that change how the
++   client talks to Telegram (for example ghost mode) are inherited from AyuGram
++   and are used at your own risk.
++
++## What is renamed
++
++User-visible names (window title, tray, installer metadata, `.desktop` file,
++bundle id, output binary) now say OctoGram. Internal source folders and
++namespaces such as `ayu/` keep their names on purpose, so that merging
++upstream AyuGram updates stays easy.
++
++## Updating from upstream
++
++```bash
++git remote add upstream https://github.com/AyuGram/AyuGramDesktop
++git fetch upstream
++git merge upstream/dev
++```
++
++Branding edits live in a small number of files (`core/version.h`,
++`Telegram/CMakeLists.txt`, `lib/xdg/*.desktop`, `winrc/*.rc`), so conflicts are
++usually trivial.
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index c7755de..68dd7f2 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3307,12 +3307,12 @@ if (build_macstore)
+     )
+ else()
+     if (CMAKE_GENERATOR STREQUAL Xcode)
+-        set(bundle_identifier "one.ayugram.AyuGramDesktop$<$<CONFIG:Debug>:Debug>")
++        set(bundle_identifier "one.octogram.OctoGramDesktop$<$<CONFIG:Debug>:Debug>")
+     else()
+-        set(bundle_identifier "one.ayugram.AyuGramDesktop")
++        set(bundle_identifier "one.octogram.OctoGramDesktop")
+     endif()
+     set(bundle_entitlements "Telegram.entitlements")
+-    set(output_name "AyuGram")
++    set(output_name "OctoGram")
+ endif()
+ 
+ if (CMAKE_GENERATOR STREQUAL Xcode)
+@@ -3372,7 +3372,7 @@ get_property(is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+ if (APPLE
+     OR is_multi_config
+     OR NOT CMAKE_EXECUTABLE_SUFFIX STREQUAL ""
+-    OR NOT "${output_name}" STREQUAL "AyuGram")
++    OR NOT "${output_name}" STREQUAL "OctoGram")
+     set(output_folder ${CMAKE_BINARY_DIR})
+ else()
+     set(output_folder ${CMAKE_BINARY_DIR}/bin)
+diff --git a/Telegram/Resources/winrc/Telegram.rc b/Telegram/Resources/winrc/Telegram.rc
+index 5092f76..6ed1238 100644
+--- a/Telegram/Resources/winrc/Telegram.rc
++++ b/Telegram/Resources/winrc/Telegram.rc
+@@ -61,10 +61,10 @@ BEGIN
+         BLOCK "040904b0"
+         BEGIN
+             VALUE "CompanyName", "Radolyn Labs"
+-            VALUE "FileDescription", "AyuGram Desktop"
++            VALUE "FileDescription", "OctoGram Desktop"
+             VALUE "FileVersion", "7.5.1.0"
+             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
+-            VALUE "ProductName", "AyuGram Desktop"
++            VALUE "ProductName", "OctoGram Desktop"
+             VALUE "ProductVersion", "7.5.1.0"
+         END
+     END
+diff --git a/Telegram/Resources/winrc/Updater.rc b/Telegram/Resources/winrc/Updater.rc
+index a51bbb3..2a6d7fd 100644
+--- a/Telegram/Resources/winrc/Updater.rc
++++ b/Telegram/Resources/winrc/Updater.rc
+@@ -52,10 +52,10 @@ BEGIN
+         BLOCK "040904b0"
+         BEGIN
+             VALUE "CompanyName", "Radolyn Labs"
+-            VALUE "FileDescription", "AyuGram Desktop Updater"
++            VALUE "FileDescription", "OctoGram Desktop Updater"
+             VALUE "FileVersion", "7.5.1.0"
+             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
+-            VALUE "ProductName", "AyuGram Desktop"
++            VALUE "ProductName", "OctoGram Desktop"
+             VALUE "ProductVersion", "7.5.1.0"
+         END
+     END
+diff --git a/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp b/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp
+index b184a9d..9b813b3 100644
+--- a/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp
++++ b/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp
+@@ -294,7 +294,7 @@ void AddAyuGramActions(
+ 	const auto topicId = topic ? topic->rootId().bare : 0;
+ 
+ 	addCallback(Window::PeerMenuCallback::Args{
+-		.text = u"AyuGram"_q,
++		.text = u"OctoGram"_q,
+ 		.handler = nullptr,
+ 		.icon = &st::menuIconGroupReactions,
+ 		.fillSubmenu = [=](not_null<Ui::PopupMenu*> menu) {
+diff --git a/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp b/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp
+index 5362fb3..01f3a73 100644
+--- a/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp
++++ b/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp
+@@ -707,7 +707,7 @@ void BuildOther(SectionBuilder &builder, AyuSectionBuilder &ayu) {
+ const auto kMeta = BuildHelper({
+ 	.id = AyuGhost::Id(),
+ 	.parentId = AyuMain::Id(),
+-	.title = u"AyuGram"_q,
++	.title = u"OctoGram"_q,
+ 	.icon = &st::menuIconGroupReactions,
+ }, [](SectionBuilder &builder) {
+ 	auto ayu = AyuSectionBuilder(builder);
+@@ -726,7 +726,7 @@ const auto kMeta = BuildHelper({
+ } // namespace
+ 
+ rpl::producer<QString> AyuGhost::title() {
+-	return rpl::single(u"AyuGram"_q);
++	return rpl::single(u"OctoGram"_q);
+ }
+ 
+ AyuGhost::AyuGhost(
+diff --git a/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp b/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp
+index b0ece38..269d6ed 100644
+--- a/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp
++++ b/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp
+@@ -72,7 +72,7 @@ void BuildVersionInfo(SectionBuilder &builder) {
+ 			.widget = object_ptr<Ui::FlatLabel>(
+ 				ctx.container,
+ 				rpl::single(
+-					u"AyuGram Desktop v"_q
++					u"OctoGram Desktop v"_q
+ 						+ QString::fromLatin1(AppVersionStr)),
+ 				st::boxTitle),
+ 			.align = style::al_top,
+@@ -103,7 +103,7 @@ void BuildCategories(SectionBuilder &builder) {
+ 	builder.addSubsectionTitle(tr::ayu_CategoriesHeader());
+ 
+ 	builder.addSectionButton({
+-		.title = rpl::single(u"AyuGram"_q),
++		.title = rpl::single(u"OctoGram"_q),
+ 		.targetSection = AyuGhost::Id(),
+ 		.icon = { &st::menuIconGroupReactions },
+ 	});
+diff --git a/Telegram/SourceFiles/core/version.h b/Telegram/SourceFiles/core/version.h
+index 0ac038d..a32071b 100644
+--- a/Telegram/SourceFiles/core/version.h
++++ b/Telegram/SourceFiles/core/version.h
+@@ -18,10 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #endif // TDESKTOP_ALLOW_CLOSED_ALPHA
+ 
+ // used in Updater.cpp and Setup.iss for Windows
+-constexpr auto AppId = "{53F49750-6209-4FBF-9CA8-7A333C87D666}"_cs;
+-constexpr auto AppNameOld = "AyuGram for Windows"_cs;
+-constexpr auto AppName = "AyuGram Desktop"_cs;
+-constexpr auto AppFile = "AyuGram"_cs;
++constexpr auto AppId = "{7605F0F0-2F14-4093-99F7-969DB15A8B90}"_cs;
++constexpr auto AppNameOld = "OctoGram for Windows"_cs;
++constexpr auto AppName = "OctoGram Desktop"_cs;
++constexpr auto AppFile = "OctoGram"_cs;
+ constexpr auto AppVersion = 7005001;
+ constexpr auto AppVersionStr = "7.5.1";
+ constexpr auto AppBetaVersion = false;
+diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/SourceFiles/history/history_item_helpers.cpp
+index d03d9d9..b40efd6 100644
+--- a/Telegram/SourceFiles/history/history_item_helpers.cpp
++++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
+@@ -1486,7 +1486,7 @@ bool CanHoldItemNotification(not_null<const HistoryItem*> item) {
+ 	const auto siteLink = u"https://t.me/AyuGramReleases"_q;
+ 	auto result = TextWithEntities{
+ 		tr::lng_message_unsupported(tr::now, lt_link, siteLink)
+-			.replace(u"Telegram"_q, u"AyuGram"_q)
++			.replace(u"Telegram"_q, u"OctoGram"_q)
+ 	};
+ 	TextUtilities::ParseEntities(result, Ui::ItemTextNoMonoOptions().flags);
+ 	result.entities.push_front(
+diff --git a/Telegram/SourceFiles/platform/linux/main_window_linux.cpp b/Telegram/SourceFiles/platform/linux/main_window_linux.cpp
+index b964d9f..03f03ae 100644
+--- a/Telegram/SourceFiles/platform/linux/main_window_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/main_window_linux.cpp
+@@ -221,7 +221,7 @@ void MainWindow::createGlobalMenu() {
+ 		});
+ 
+ 	auto quit = file->addAction(
+-		tr::lng_mac_menu_quit_telegram(tr::now, lt_telegram, u"AyuGram"_q),
++		tr::lng_mac_menu_quit_telegram(tr::now, lt_telegram, u"OctoGram"_q),
+ 		this,
+ 		[=] { quitFromTray(); },
+ 		QKeySequence::Quit);
+@@ -420,7 +420,7 @@ void MainWindow::createGlobalMenu() {
+ 		tr::lng_mac_menu_about_telegram(
+ 			tr::now,
+ 			lt_telegram,
+-			u"AyuGram"_q),
++			u"OctoGram"_q),
+ 		[=] {
+ 			ensureWindowShown();
+ 			controller().show(Box(AboutBox, sessionController()));
+diff --git a/Telegram/SourceFiles/tray.cpp b/Telegram/SourceFiles/tray.cpp
+index 0532258..57e883b 100644
+--- a/Telegram/SourceFiles/tray.cpp
++++ b/Telegram/SourceFiles/tray.cpp
+@@ -103,7 +103,7 @@ void Tray::rebuildMenu() {
+ 				? tr::lng_minimize_to_tray(tr::now)
+ 				: tr::lng_open_from_tray(tr::now).replace(
+ 					u"Telegram"_q,
+-					u"AyuGram"_q);
++					u"OctoGram"_q);
+ 		});
+ 
+ 		_tray.addAction(
+@@ -165,7 +165,7 @@ void Tray::rebuildMenu() {
+ 	) | rpl::map([] {
+ 		return tr::lng_quit_from_tray(tr::now).replace(
+ 			u"Telegram"_q,
+-			u"AyuGram"_q);
++			u"OctoGram"_q);
+ 	});
+ 	_tray.addAction(std::move(quitText), [] { Core::Quit(); });
+ 
+diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
+index bb27135..eb37b97 100644
+--- a/Telegram/SourceFiles/window/main_window.cpp
++++ b/Telegram/SourceFiles/window/main_window.cpp
+@@ -1002,7 +1002,7 @@ void MainWindow::updateTitle() {
+ 	const auto key = session ? session->activeChatCurrent() : Dialogs::Key();
+ 	const auto thread = key ? key.thread() : nullptr;
+ 	if (!thread || settings.hideChatName) {
+-		const auto title = user.isEmpty() ? u"AyuGram"_q : user;
++		const auto title = user.isEmpty() ? u"OctoGram"_q : user;
+ 		setDialogTitle(title + added + suffix, thread);
+ 		return;
+ 	}
+diff --git a/lib/xdg/com.ayugram.desktop.desktop b/lib/xdg/com.ayugram.desktop.desktop
+index 8936e5d..99ca732 100644
+--- a/lib/xdg/com.ayugram.desktop.desktop
++++ b/lib/xdg/com.ayugram.desktop.desktop
+@@ -1,11 +1,11 @@
+ [Desktop Entry]
+-Name=AyuGram Desktop
+-Comment=Desktop version of AyuGram - ToS breaking Telegram client
+-TryExec=AyuGram
+-Exec=env DESKTOPINTEGRATION=1 AyuGram -- %U
++Name=OctoGram Desktop
++Comment=OctoGram - open-source Telegram client, fork of AyuGram Desktop
++TryExec=OctoGram
++Exec=env DESKTOPINTEGRATION=1 OctoGram -- %U
+ Icon=com.ayugram.desktop
+ Terminal=false
+-StartupWMClass=AyuGram
++StartupWMClass=OctoGram
+ Type=Application
+ Categories=Chat;Network;InstantMessaging;Qt;
+ MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;x-scheme-handler/ton;
+@@ -17,6 +17,6 @@ X-GNOME-UsesNotifications=true
+ X-GNOME-SingleWindow=true
+ 
+ [Desktop Action quit]
+-Exec=AyuGram -quit
+-Name=Quit AyuGram
++Exec=OctoGram -quit
++Name=Quit OctoGram
+ Icon=application-exit

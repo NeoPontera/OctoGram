@@ -1,1 +1,49 @@
+name: Build OctoGram (Windows x64)
 
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          path: tdesktop
+
+      - name: Apply OctoGram patch
+        shell: bash
+        run: git -C tdesktop apply --whitespace=nowarn octogram.patch
+
+      - name: Cache libraries
+        uses: actions/cache@v4
+        with:
+          path: |
+            Libraries
+            ThirdParty
+          key: octogram-libs-${{ hashFiles('tdesktop/Telegram/build/prepare/prepare.py') }}
+
+      - name: Build
+        shell: cmd
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+        run: |
+          if not exist ThirdParty mkdir ThirdParty
+          if not exist Libraries mkdir Libraries
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VSPATH=%%i
+          call "%VSPATH%\VC\Auxiliary\Build\vcvars64.bat" -vcvars_ver=14.44 || call "%VSPATH%\VC\Auxiliary\Build\vcvars64.bat"
+          cd tdesktop
+          call Telegram\build\prepare\win.bat silent || exit /b 1
+          cd Telegram
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D TDESKTOP_DISABLE_AUTOUPDATE=ON || exit /b 1
+          cd ..\out
+          cmake --build . --config Release --parallel || exit /b 1
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: OctoGram-win64
+          path: tdesktop/out/Release/OctoGram.exe
